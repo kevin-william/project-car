@@ -1,0 +1,14 @@
+[Unit]
+Description=Project Car control service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/project-car-control/control.env
+ExecStart=/usr/bin/python3 %h/project-car-control/car_service.py $CAR_CONTROL_ARGS
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

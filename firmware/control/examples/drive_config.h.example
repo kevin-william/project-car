@@ -1,0 +1,6 @@
+#pragma once
+#include "drive.h"
+// Enable only for supervised bench operation, initially wheels raised.
+constexpr bool TRACTION_ENABLED = false;
+// A 50% ceiling does not guarantee a safe motor voltage from a 2S pack.
+constexpr car::DriveConfig DRIVE_CONFIG = {0.5, 0.5, false, false};

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câmera do carrinho</title>
+<style>
+:root { color-scheme: dark; font: 17px system-ui, sans-serif; background: #101b26; color: #e9eff6; }
+body { max-width: 960px; margin: 0 auto; padding: 24px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 24px; }
+figure { margin: 20px 0; background: #050a10; border-radius: 12px; overflow: hidden; }
+img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; }
+img[hidden] { display: none; }
+#state { padding: 10px 14px; background: #273849; border-radius: 8px; }
+#state[data-live="true"] { background: #15553d; }
+p { color: #b9c9d8; }
+a { color: #91c9ff; }
+</style>
+<header><h1>Câmera do carrinho</h1><span id="state" role="status">Conectando à câmera…</span></header>
+<figure><img id="video" alt="Vídeo ao vivo da câmera" hidden></figure>
+<p id="detail">O serviço está aguardando quadros da câmera.</p>
+<a href="/snapshot.jpg" target="_blank" rel="noopener">Abrir imagem atual</a>
+<script>
+const video = document.querySelector('#video');
+const state = document.querySelector('#state');
+const detail = document.querySelector('#detail');
+let attached = false;
+function detach() {
+  attached = false;
+  video.hidden = true;
+  video.removeAttribute('src');
+}
+video.addEventListener('error', detach);
+async function poll() {
+  try {
+    const response = await fetch('/video/status', {cache: 'no-store', signal: AbortSignal.timeout(2000)});
+    if (!response.ok) throw new Error('Serviço indisponível');
+    const status = await response.json();
+    state.dataset.live = String(status.fresh);
+    state.textContent = status.fresh ? 'Ao vivo' : 'Reconectando à câmera…';
+    detail.textContent = status.fresh
+      ? 'Último quadro recebido há ' + status.age_ms + ' ms.'
+      : 'O serviço está aguardando novos quadros da câmera.';
+    if (status.fresh && !attached) {
+      video.src = '/video.mjpeg?t=' + Date.now();
+      video.hidden = false;
+      attached = true;
+    } else if (!status.fresh && attached) {
+      detach();
+    }
+  } catch {
+    detach();
+    state.dataset.live = 'false';
+    state.textContent = 'Sem conexão com o serviço';
+    detail.textContent = 'Aguardando o serviço no computador…';
+  }
+  setTimeout(poll, 1000);
+}
+poll();
+</script>
+</html>

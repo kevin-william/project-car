@@ -1,0 +1,8 @@
+#pragma once
+#include "gimbal.h"
+
+// These are narrow BENCH STARTING VALUES, not measured calibration.
+// Keep false until the wiring is checked and you explicitly enable bench PWM.
+constexpr bool SERVOS_ENABLED = false;
+constexpr car::AxisConfig PAN_CONFIG = {-10, 10, 1400, 1500, 1600, 15, 400};
+constexpr car::AxisConfig TILT_CONFIG = {-10, 10, 1400, 1500, 1600, 15, 400};

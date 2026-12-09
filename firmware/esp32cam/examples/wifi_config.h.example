@@ -1,0 +1,4 @@
+#pragma once
+#define WIFI_SSID "MINHA_REDE_2.4GHZ"
+#define WIFI_PASSWORD "MINHA_SENHA"
+// DHCP por padrao. Prefira uma reserva de IP no roteador.
